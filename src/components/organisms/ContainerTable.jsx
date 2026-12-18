@@ -12,8 +12,8 @@ import { ContainerStateBadge, RowMenu, SortHeader } from "../molecules";
  * full text on hover) as it gets narrower. Shell has its own button (it's used the most); the
  * other actions (inspect, processes, start/stop/restart/remove) live in a "⋯" menu.
  * `dock` comes from useDock(). `inspect` = { id, toggle(id), narrow } for the
- * details panel on the right; while it's open (`narrow`) the Network and
- * Ports columns are left out to make room.
+ * details panel on the right; while it's open (`narrow`) the Size and Network
+ * columns are left out to make room, and the ports move under the name.
  */
 export default function ContainerTable({ containers, sizes, dock, inspect, onChanged, onError }) {
   const [sort, onSort] = useSort();
@@ -97,7 +97,7 @@ export default function ContainerTable({ containers, sizes, dock, inspect, onCha
   //   xl     Name · ID · Image · Command · State · Status · Created · Size · Network · IP · Ports
   //   wide   Name+ID · Image · State · Status · Created · Size · Network · IP · Ports
   //   medium Name+ID · Image · State+Status · Size · Network+IP · Ports
-  //   narrow Name+ID · Image · State+Status            (also while inspecting)
+  //   narrow Name+ID+Ports · Image · State+Status      (also while inspecting)
   // Name, Image, State, Created and Size sort when their header is clicked.
   const level = inspect.narrow ? "narrow" : fitted;
   const split = level === "xl" || level === "wide";
@@ -140,6 +140,11 @@ export default function ContainerTable({ containers, sizes, dock, inspect, onCha
                 <Mono muted title={c.id}>
                   {shortId(c.id)}
                 </Mono>
+              )}
+              {!showNet && c.ports.length > 0 && (
+                <code className="mono truncate truncate--name" title={`Ports: ${c.ports.join(", ")}`}>
+                  {c.ports.join(", ")}
+                </code>
               )}
             </td>
             {xl && (
