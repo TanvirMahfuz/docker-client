@@ -56,3 +56,14 @@ pub async fn remove_image(
         .map(|_| ())
         .map_err(err)
 }
+
+/// `docker image inspect`, as JSON.
+#[tauri::command]
+pub async fn inspect_image(state: State<'_, DockerState>, id: String) -> Result<serde_json::Value, String> {
+    let docker = state.get().await?;
+    let image = docker
+        .inspect_image(&id, None::<bollard::query_parameters::InspectImageOptions>)
+        .await
+        .map_err(err)?;
+    serde_json::to_value(image).map_err(err)
+}

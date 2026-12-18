@@ -12,7 +12,13 @@ const NARROW_COLUMNS = ["Image", "Size", "Actions"];
  * `run` = { image, open(img), narrow } drives the run form in the side bar.
  * `search` filters the rows by tag or ID.
  */
-export default function ImagesPage({ query, run, search = "", onClearSearch }) {
+export default function ImagesPage({
+  query,
+  run,
+  inspect,
+  search = "",
+  onClearSearch,
+}) {
   const { data, error, refresh } = query;
   const [actionError, setActionError] = useState(null);
 
@@ -48,6 +54,7 @@ export default function ImagesPage({ query, run, search = "", onClearSearch }) {
         <ImageTable
           images={shown}
           run={run}
+          inspect={inspect}
           onChanged={refresh}
           onError={setActionError}
         />

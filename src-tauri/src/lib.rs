@@ -36,6 +36,7 @@ pub fn run() {
             containers::container_sizes,
             images::list_images,
             images::remove_image,
+            images::inspect_image,
             volumes::list_volumes,
             volumes::volume_sizes,
             volumes::inspect_volume,

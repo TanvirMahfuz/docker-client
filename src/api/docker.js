@@ -68,3 +68,4 @@ export const removeVolume = (name) => invoke("remove_volume", { name });
 export const listNetworkDetails = () => invoke("list_network_details");
 export const inspectNetwork = (id) => invoke("inspect_network", { id });
 export const removeNetwork = (id) => invoke("remove_network", { id });
+export const inspectImage = (id) => invoke("inspect_image", { id });

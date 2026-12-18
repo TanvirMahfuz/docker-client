@@ -21,6 +21,24 @@ const KINDS = {
     ),
     sections: (d) => containerSections(d),
   },
+  image: {
+    load: (id) => api.inspectImage(id),
+    title: (d) => d.RepoTags?.[0] ?? shortId(d.Id),
+    sub: (d) => (
+      <>
+        <span className="inspect-tag">image</span>
+        {d.Architecture && (
+          <span className="inspect-tag">
+            {[d.Os, d.Architecture, d.Variant].filter(Boolean).join("/")}
+          </span>
+        )}
+        <Mono muted title={d.Id}>
+          {shortId(d.Id)}
+        </Mono>
+      </>
+    ),
+    sections: (d) => imageSections(d),
+  },
   volume: {
     load: (name) => api.inspectVolume(name),
     title: (d) =>
@@ -378,6 +396,103 @@ function containerSections(d) {
   ];
 }
 
+function imageSections(d) {
+  const config = d.Config ?? {};
+  const env = config.Env ?? [];
+  const tags = d.RepoTags ?? [];
+  const digests = d.RepoDigests ?? [];
+  const layers = d.RootFS?.Layers ?? [];
+  return [
+    {
+      id: "overview",
+      title: "Overview",
+      content: (
+        <KV
+          rows={[
+            [
+              "Tags",
+              tags.length > 0 && (
+                <div className="stack">
+                  {tags.map((t) => (
+                    <Mono key={t}>{t}</Mono>
+                  ))}
+                </div>
+              ),
+            ],
+            ["Created", date(d.Created)],
+            ["Size", d.Size != null ? formatBytes(d.Size) : null],
+            [
+              "Platform",
+              [d.Os, d.Architecture, d.Variant].filter(Boolean).join("/"),
+            ],
+            ["Author", d.Author],
+            ["Comment", d.Comment],
+            ["Full ID", d.Id, "mono"],
+            [
+              "Digests",
+              digests.length > 0 && (
+                <div className="stack">
+                  {digests.map((x) => (
+                    <Mono key={x}>{x}</Mono>
+                  ))}
+                </div>
+              ),
+            ],
+          ]}
+        />
+      ),
+    },
+    {
+      id: "config",
+      title: "Config",
+      content: (
+        <KV
+          rows={[
+            ["Entrypoint", (config.Entrypoint ?? []).join(" "), "mono"],
+            ["Cmd", (config.Cmd ?? []).join(" "), "mono"],
+            ["Working dir", config.WorkingDir, "mono"],
+            ["User", config.User, "mono"],
+            [
+              "Exposed",
+              Object.keys(config.ExposedPorts ?? {}).join(", "),
+              "mono",
+            ],
+            ["Volumes", Object.keys(config.Volumes ?? {}).join(", "), "mono"],
+            ["Stop signal", config.StopSignal, "mono"],
+          ]}
+        />
+      ),
+    },
+    {
+      id: "env",
+      title: "Environment",
+      count: env.length,
+      content:
+        env.length === 0 ? <Empty>No variables</Empty> : <EnvList env={env} />,
+    },
+    {
+      id: "layers",
+      title: "Layers",
+      count: layers.length,
+      content:
+        layers.length === 0 ? (
+          <Empty>No layers</Empty>
+        ) : (
+          <ol className="inspect-layers">
+            {layers.map((l, i) => (
+              <li key={`${l}-${i}`}>
+                <Mono muted title={l}>
+                  {shortId(l.replace(/^sha256:/, ""))}
+                </Mono>
+              </li>
+            ))}
+          </ol>
+        ),
+    },
+    labelsSection(config.Labels),
+  ];
+}
+
 function volumeSections(d, context) {
   const users = context?.usedBy ?? [];
   return [
@@ -525,7 +640,8 @@ function networkSections(d) {
   ];
 }
 
-const labelsSection = (labels) => stackedSection("labels", "Labels", labels, "No labels");
+const labelsSection = (labels) =>
+  stackedSection("labels", "Labels", labels, "No labels");
 
 /** Key/value pairs with long keys (labels, driver options): key above value. */
 function stackedSection(id, title, map, emptyText) {
@@ -544,7 +660,9 @@ function stackedSection(id, title, map, emptyText) {
             .map(([k, v]) => (
               <div key={k} className="kv__row">
                 <dt className="mono">{k}</dt>
-                <dd className="mono">{v || <span className="muted">(empty)</span>}</dd>
+                <dd className="mono">
+                  {v || <span className="muted">(empty)</span>}
+                </dd>
               </div>
             ))}
         </dl>

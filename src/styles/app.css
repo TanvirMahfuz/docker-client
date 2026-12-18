@@ -857,3 +857,4 @@ select.input { padding-right: 4px; cursor: pointer; }
   .owl__pupil, .owl__eye, .owl__hat { animation: none; }
   .splash { transition: none; }
 }
+.inspect-layers { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 3px; color: var(--muted-foreground); font-size: 12px; }

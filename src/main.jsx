@@ -16,9 +16,11 @@ ReactDOM.createRoot(document.getElementById("root")).render(
 // with the splash, has been painted: two animation frames after rendering.
 // The backend shows it anyway after a moment, should this not run.
 requestAnimationFrame(() =>
-  requestAnimationFrame(() =>
-    getCurrentWindow()
-      .show()
-      .catch(() => {}),
-  ),
+  requestAnimationFrame(async () => {
+    try {
+      await getCurrentWindow().show();
+    } catch {
+      // Not inside the app (e.g. a plain browser): nothing to show.
+    }
+  }),
 );

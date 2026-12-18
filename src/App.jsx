@@ -105,7 +105,10 @@ export default function App() {
   // Only volumes still listed: sizes are polled less often than the list.
   const volumesSize =
     volumeSizes && volumes.data
-      ? volumes.data.reduce((sum, v) => sum + Math.max(volumeSizes[v.name] ?? 0, 0), 0)
+      ? volumes.data.reduce(
+          (sum, v) => sum + Math.max(volumeSizes[v.name] ?? 0, 0),
+          0,
+        )
       : null;
   const customNetworks = networks.data?.filter((n) => !n.builtIn).length;
   const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -158,137 +161,138 @@ export default function App() {
 
   return (
     <>
-    <Splash ready={!engine.loading} />
-    <AppLayout
-      sidebar={
-        <Sidebar
-          pages={pages}
-          current={current}
-          onNavigate={(page) => {
-            setCurrent(page);
-            setPanel(null);
-            setSearch("");
-          }}
-          engineInfo={engine.data}
-          engineError={engine.error}
-        />
-      }
-      dockMode={dock.tabs.length ? dock.mode : "none"}
-      bottom={<BottomDock dock={dock} />}
-      overlay={
-        <SideDrawer
-          open={Boolean(panel)}
-          label={
-            shown?.kind === "run"
-              ? "Run container"
-              : `${shownTarget?.type ?? "container"} details`.replace(
-                  /^./,
-                  (c) => c.toUpperCase(),
-                )
-          }
-          onClose={closePanel}
-        >
-          {shown?.kind === "inspect" && (
-            <InspectDrawer
-              target={panelTarget}
-              context={
-                volumeRow && {
-                  usedBy: volumeRow.usedBy,
-                  size: volumeSizes?.[volumeRow.name],
+      <Splash ready={!engine.loading} />
+      <AppLayout
+        sidebar={
+          <Sidebar
+            pages={pages}
+            current={current}
+            onNavigate={(page) => {
+              setCurrent(page);
+              setPanel(null);
+              setSearch("");
+            }}
+            engineInfo={engine.data}
+            engineError={engine.error}
+          />
+        }
+        dockMode={dock.tabs.length ? dock.mode : "none"}
+        bottom={<BottomDock dock={dock} />}
+        overlay={
+          <SideDrawer
+            open={Boolean(panel)}
+            label={
+              shown?.kind === "run"
+                ? "Run container"
+                : `${shownTarget?.type ?? "container"} details`.replace(
+                    /^./,
+                    (c) => c.toUpperCase(),
+                  )
+            }
+            onClose={closePanel}
+          >
+            {shown?.kind === "inspect" && (
+              <InspectDrawer
+                target={panelTarget}
+                context={
+                  volumeRow && {
+                    usedBy: volumeRow.usedBy,
+                    size: volumeSizes?.[volumeRow.name],
+                  }
                 }
-              }
-              onClose={closePanel}
-            />
-          )}
-          {shown?.kind === "run" && (
-            <RunPanel
-              key={shown.opened}
-              image={shown.image}
-              usedPorts={usedHostPorts(containers.data)}
-              onClose={closePanel}
-              onStarted={async (id) => {
-                // Show the new container: its page, with its details open.
-                setShowAll(true);
-                setCurrent("containers");
-                setPanel({
-                  kind: "inspect",
-                  target: { type: "container", id },
-                });
-                await Promise.all([containers.refresh(), images.refresh()]);
-              }}
-            />
-          )}
-        </SideDrawer>
-      }
-      overlayOpen={narrow}
-      top={
-        <LiveDashboard
-          engine={engine.data}
-          usage={usage}
-          disk={disk.data}
-          onRefresh={refreshAll}
-          actions={
-            <>
-              <SearchField
-                value={search}
-                onChange={setSearch}
-                label={`Filter ${current}`}
-                placeholder={`Filter ${current}…`}
+                onClose={closePanel}
               />
-              {current === "containers" && (
-                <SegmentedControl
-                  label="Which containers to show"
-                  options={[
-                    { value: false, label: "Running" },
-                    { value: true, label: "All" },
-                  ]}
-                  value={showAll}
-                  onChange={setShowAll}
+            )}
+            {shown?.kind === "run" && (
+              <RunPanel
+                key={shown.opened}
+                image={shown.image}
+                usedPorts={usedHostPorts(containers.data)}
+                onClose={closePanel}
+                onStarted={async (id) => {
+                  // Show the new container: its page, with its details open.
+                  setShowAll(true);
+                  setCurrent("containers");
+                  setPanel({
+                    kind: "inspect",
+                    target: { type: "container", id },
+                  });
+                  await Promise.all([containers.refresh(), images.refresh()]);
+                }}
+              />
+            )}
+          </SideDrawer>
+        }
+        overlayOpen={narrow}
+        top={
+          <LiveDashboard
+            engine={engine.data}
+            usage={usage}
+            disk={disk.data}
+            onRefresh={refreshAll}
+            actions={
+              <>
+                <SearchField
+                  value={search}
+                  onChange={setSearch}
+                  label={`Filter ${current}`}
+                  placeholder={`Filter ${current}…`}
                 />
-              )}
-            </>
-          }
-          compact={dock.expanded}
-          narrow={narrow}
-        />
-      }
-    >
-      {current === "containers" && (
-        <ContainersPage
-          query={containers}
-          dock={dock}
-          inspect={inspect}
-          search={search}
-          sizes={sizes}
-          onClearSearch={clearSearch}
-        />
-      )}
-      {current === "images" && (
-        <ImagesPage
-          query={images}
-          run={run}
-          search={search}
-          onClearSearch={clearSearch}
-        />
-      )}
-      {current === "volumes" && (
-        <VolumesPage
-          query={volumes}
-          sizes={volumeSizes}
-          inspect={inspectFor("volume")}
-          search={search}
-          onClearSearch={clearSearch}
-        />
-      )}
-      {current === "networks" && (
-        <NetworksPage
-          query={networks}
-          inspect={inspectFor("network")}
-          search={search}
-          onClearSearch={clearSearch}
-        />
-      )}
-    </AppLayout>
+                {current === "containers" && (
+                  <SegmentedControl
+                    label="Which containers to show"
+                    options={[
+                      { value: false, label: "Running" },
+                      { value: true, label: "All" },
+                    ]}
+                    value={showAll}
+                    onChange={setShowAll}
+                  />
+                )}
+              </>
+            }
+            compact={dock.expanded}
+            narrow={narrow}
+          />
+        }
+      >
+        {current === "containers" && (
+          <ContainersPage
+            query={containers}
+            dock={dock}
+            inspect={inspect}
+            search={search}
+            sizes={sizes}
+            onClearSearch={clearSearch}
+          />
+        )}
+        {current === "images" && (
+          <ImagesPage
+            query={images}
+            run={run}
+            inspect={inspectFor("image")}
+            search={search}
+            onClearSearch={clearSearch}
+          />
+        )}
+        {current === "volumes" && (
+          <VolumesPage
+            query={volumes}
+            sizes={volumeSizes}
+            inspect={inspectFor("volume")}
+            search={search}
+            onClearSearch={clearSearch}
+          />
+        )}
+        {current === "networks" && (
+          <NetworksPage
+            query={networks}
+            inspect={inspectFor("network")}
+            search={search}
+            onClearSearch={clearSearch}
+          />
+        )}
+      </AppLayout>
     </>
   );
 }

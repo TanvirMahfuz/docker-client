@@ -11,7 +11,9 @@ const LEVELS = ["wide", "medium", "narrow"];
 /** "ghcr.io:443/org/app:1.2" -> ["ghcr.io:443/org/app", "1.2"] (a registry port is not a tag). */
 function splitTag(ref) {
   const i = ref.lastIndexOf(":");
-  return i > ref.lastIndexOf("/") ? [ref.slice(0, i), ref.slice(i + 1)] : [ref, "latest"];
+  return i > ref.lastIndexOf("/")
+    ? [ref.slice(0, i), ref.slice(i + 1)]
+    : [ref, "latest"];
 }
 
 /**
@@ -20,12 +22,20 @@ function splitTag(ref) {
  *   medium Image (repo:tag + ID) · Created · Size
  *   narrow Image (repo:tag + ID) · Size            (also while a panel is open)
  * Each row has a Run button (opens the run form in the side bar) and a "⋯"
- * menu. `run` = { image, open(img), narrow }. Click a header to sort by it.
+ * menu. `run` = { image, open(img), narrow }; `inspect` = { id, toggle(id) }
+ * opens the image's details in the side bar. Click a header to sort by it.
  */
-export default function ImageTable({ images, run, onChanged, onError }) {
+export default function ImageTable({
+  images,
+  run,
+  inspect,
+  onChanged,
+  onError,
+}) {
   const tableRef = useRef(null);
   const fitted = useFitLevel(tableRef, LEVELS, images);
   const level = run.narrow ? "narrow" : fitted;
+  const isOpen = (img) => run.image?.id === img.id || inspect.id === img.id;
   const wide = level === "wide";
   const [busy, setBusy] = useState(() => new Set());
   const [sort, onSort] = useSort();
@@ -59,12 +69,24 @@ export default function ImageTable({ images, run, onChanged, onError }) {
   };
 
   const menuItems = (img) => [
-    { key: "run", icon: "play", label: "Run container…", onSelect: () => run.open(img) },
+    {
+      key: "inspect",
+      icon: "info",
+      label: "Inspect",
+      onSelect: () => inspect.toggle(img.id),
+    },
+    {
+      key: "run",
+      icon: "play",
+      label: "Run container…",
+      onSelect: () => run.open(img),
+    },
     {
       key: "copy",
       icon: "copy",
       label: "Copy image ID",
-      onSelect: () => navigator.clipboard?.writeText(img.id.replace(/^sha256:/, "")),
+      onSelect: () =>
+        navigator.clipboard?.writeText(img.id.replace(/^sha256:/, "")),
     },
     { key: "d1", divider: true },
     {
@@ -81,14 +103,41 @@ export default function ImageTable({ images, run, onChanged, onError }) {
     <table className={`table table--${level}`} ref={tableRef}>
       <thead>
         <tr>
-          <SortHeader label={wide ? "Repository" : "Image"} sortKey="name" sort={sort} onSort={onSort} />
-          {wide && <SortHeader label="Tag" sortKey="tag" sort={sort} onSort={onSort} />}
+          <SortHeader
+            label={wide ? "Repository" : "Image"}
+            sortKey="name"
+            sort={sort}
+            onSort={onSort}
+          />
+          {wide && (
+            <SortHeader label="Tag" sortKey="tag" sort={sort} onSort={onSort} />
+          )}
           {wide && <th>ID</th>}
           {level !== "narrow" && (
-            <SortHeader label="Created" sortKey="created" sort={sort} onSort={onSort} firstDir="desc" />
+            <SortHeader
+              label="Created"
+              sortKey="created"
+              sort={sort}
+              onSort={onSort}
+              firstDir="desc"
+            />
           )}
-          <SortHeader label="Size" sortKey="size" sort={sort} onSort={onSort} firstDir="desc" />
-          {wide && <SortHeader label="In use" sortKey="used" sort={sort} onSort={onSort} firstDir="desc" />}
+          <SortHeader
+            label="Size"
+            sortKey="size"
+            sort={sort}
+            onSort={onSort}
+            firstDir="desc"
+          />
+          {wide && (
+            <SortHeader
+              label="In use"
+              sortKey="used"
+              sort={sort}
+              onSort={onSort}
+              firstDir="desc"
+            />
+          )}
           <th className="table__menu-col">Actions</th>
         </tr>
       </thead>
@@ -96,7 +145,10 @@ export default function ImageTable({ images, run, onChanged, onError }) {
         {rows.map((img) => {
           const refs = img.tags.map(splitTag);
           return (
-            <tr key={img.id} className={run.image?.id === img.id ? "table__row--selected" : ""}>
+            <tr
+              key={img.id}
+              className={isOpen(img) ? "table__row--selected" : ""}
+            >
               <td>
                 {refs.length === 0 ? (
                   <div className="cell-title muted">Untagged</div>
@@ -125,7 +177,11 @@ export default function ImageTable({ images, run, onChanged, onError }) {
                   ) : (
                     <div className="cell-list">
                       {refs.map(([repo, tag]) => (
-                        <code key={`${repo}:${tag}`} className="mono truncate" title={tag}>
+                        <code
+                          key={`${repo}:${tag}`}
+                          className="mono truncate"
+                          title={tag}
+                        >
                           {tag}
                         </code>
                       ))}
@@ -141,7 +197,10 @@ export default function ImageTable({ images, run, onChanged, onError }) {
                 </td>
               )}
               {level !== "narrow" && (
-                <td className="muted nowrap" title={new Date(img.created * 1000).toLocaleString()}>
+                <td
+                  className="muted nowrap"
+                  title={new Date(img.created * 1000).toLocaleString()}
+                >
                   {timeAgo(img.created)}
                 </td>
               )}
@@ -157,6 +216,12 @@ export default function ImageTable({ images, run, onChanged, onError }) {
               )}
               <td className="table__menu-col">
                 <div className="row-actions">
+                  <IconButton
+                    icon="info"
+                    label="Inspect"
+                    pressed={inspect.id === img.id}
+                    onClick={() => inspect.toggle(img.id)}
+                  />
                   <IconButton
                     icon="play"
                     label="Run container"
