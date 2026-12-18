@@ -1,0 +1,75 @@
+# Builds the macOS .dmg and publishes it as its own GitHub release.
+#
+# The Mac version is numbered separately: push a tag like
+#
+#   git tag mac-v0.0.1 && git push origin mac-v0.0.1
+#
+# and the build uses 0.0.1 as its version. The release is never marked
+# "Latest", so the README's Linux download link keeps pointing at Linux.
+#
+# The app isn't signed (that needs a paid Apple Developer account), so macOS
+# warns on first open; the release notes say how to get past that.
+name: Release (macOS)
+
+on:
+  push:
+    tags: ["mac-v*"]
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    permissions:
+      contents: write # create the release and upload the .dmg
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Use the tag's version for this build
+        run: |
+          version="${GITHUB_REF_NAME#mac-v}"
+          jq --arg v "$version" '.version = $v' src-tauri/tauri.conf.json > conf.json
+          mv conf.json src-tauri/tauri.conf.json
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Create the release (not "Latest")
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --latest=false \
+              --title "PortOwl for macOS v$VERSION" \
+              --notes-file - <<'EOF'
+          For macOS 11 or newer, on Apple Silicon and Intel Macs. Needs [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/).
+
+          1. Open the `.dmg` and drag **PortOwl** to Applications.
+          2. The app isn't signed, so macOS may say it is damaged or can't be opened. Run this once, then open it normally:
+
+             ```sh
+             xattr -dr com.apple.quarantine /Applications/PortOwl.app
+             ```
+          EOF
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+
+      - name: Run the Rust tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      # Uploads into the release made above (found by its tag).
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          args: --target universal-apple-darwin --bundles dmg
