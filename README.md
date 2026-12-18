@@ -10,13 +10,65 @@ A desktop client for Docker, built with Tauri 2 (Rust, [bollard](https://crates.
 - A live dashboard with CPU and memory charts, top containers and disk usage.
 - Every table sorts by its headers, can be filtered (`/` or ⌘F), and fits its columns to the window width.
 
+## Install on Linux
+
+**[Download docker-client_0.1.0_amd64.deb](https://github.com/TanvirMahfuz/docker-client/raw/main/releases/docker-client_0.1.0_amd64.deb)**
+
+This file is all you need: no source code, Node.js or Rust. It requires:
+
+- Ubuntu 24.04 or newer, or a similar Debian-based system (built on Ubuntu 24.04; not tested on others)
+- A 64-bit Intel or AMD processor (`amd64`)
+- [Docker](https://docs.docker.com/get-started/get-docker/), installed and running
+
+In the folder you downloaded it to, run:
+
+```sh
+sudo apt install ./docker-client_0.1.0_amd64.deb
+```
+
+`apt` also installs the libraries the app needs (WebKitGTK and GTK 3) if they are missing. Then open **Docker Client** from the app menu, or run `tauri-app`.
+
+To uninstall:
+
+```sh
+sudo apt remove docker-client
+```
+
+### "You don't have permission to use Docker"
+
+Add your user to the `docker` group, then log out and back in:
+
+```sh
+sudo usermod -aG docker $USER
+```
+
+Members of this group effectively have root access to the computer.
+
 ## Development
 
-Requires Node.js, Rust and a running Docker engine.
+Requires Node.js, [Rust](https://rustup.rs) and a running Docker engine. On Ubuntu, also install the build libraries:
+
+```sh
+sudo apt install build-essential libwebkit2gtk-4.1-dev librsvg2-dev libssl-dev
+```
+
+Then start the app in development mode:
 
 ```sh
 npm install
 npm run tauri dev
 ```
 
-Build a release bundle with `npm run tauri build`.
+## Build a release
+
+```sh
+npm run tauri build
+```
+
+This builds every package type for the system it runs on. To build only the `.deb`:
+
+```sh
+npm run tauri build -- --bundles deb
+```
+
+The packages are written to `src-tauri/target/release/bundle/`. The program itself, `src-tauri/target/release/tauri-app`, also runs without being installed.
