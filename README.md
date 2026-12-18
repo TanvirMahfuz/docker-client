@@ -62,11 +62,21 @@ Your Mac needs:
 
 Open the `.dmg` and drag **PortOwl** to Applications.
 
-The app isn't signed with an Apple Developer certificate yet, so macOS may say it is damaged or can't be opened. Run this once, then open it normally:
+The app isn't signed with an Apple Developer certificate yet, so the first time you open it macOS may say:
 
-```sh
-xattr -dr com.apple.quarantine /Applications/PortOwl.app
-```
+> Apple could not verify "PortOwl" is free of malware that may harm your Mac or compromise your privacy.
+
+(or that it is damaged or can't be opened). Either of these lets it open:
+
+- In Terminal, run this, then open PortOwl again:
+
+  ```sh
+  xattr -dr com.apple.quarantine /Applications/PortOwl.app
+  ```
+
+- Or click **Done**, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to PortOwl.
+
+You only do this once per installed version. It applies to that copy of the app alone, and goes away when the app is deleted. A new version you download needs it again.
 
 To uninstall, move PortOwl from Applications to the Bin.
 
