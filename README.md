@@ -14,7 +14,7 @@ A desktop client for Docker, built with Tauri 2 (Rust, [bollard](https://crates.
 
 **[Download docker-client_0.1.0_amd64.deb](https://github.com/TanvirMahfuz/docker-client/raw/main/releases/docker-client_0.1.0_amd64.deb)**
 
-This file is all you need: no source code, Node.js or Rust. It requires:
+Your computer needs:
 
 - Ubuntu 24.04 or newer, or a similar Debian-based system (built on Ubuntu 24.04; not tested on others)
 - A 64-bit Intel or AMD processor (`amd64`)
