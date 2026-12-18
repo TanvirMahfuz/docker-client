@@ -12,15 +12,18 @@ ReactDOM.createRoot(document.getElementById("root")).render(
   </React.StrictMode>,
 );
 
-// The window starts hidden (tauri.conf.json). Show it once the first frame,
-// with the splash, has been painted: two animation frames after rendering.
-// The backend shows it anyway after a moment, should this not run.
-requestAnimationFrame(() =>
-  requestAnimationFrame(async () => {
-    try {
-      await getCurrentWindow().show();
-    } catch {
-      // Not inside the app (e.g. a plain browser): nothing to show.
-    }
-  }),
-);
+// The window starts hidden (tauri.conf.json), so it never shows empty
+// before this page has loaded. Show it now, as the app starts: not after an
+// animation frame, since a hidden window draws none (the splash would then
+// play unseen). The backend shows it anyway after a moment, should this fail.
+getCurrentWindowSafe()
+  ?.show()
+  .catch(() => {});
+
+function getCurrentWindowSafe() {
+  try {
+    return getCurrentWindow();
+  } catch {
+    return null; // not inside the app (e.g. a plain browser)
+  }
+}

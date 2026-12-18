@@ -1,6 +1,6 @@
 [package]
 name = "portowl"
-version = "0.2.4"
+version = "0.2.5"
 description = "Desktop app for managing Docker containers"
 authors = ["Tanvir Mahfuz"]
 edition = "2024"
