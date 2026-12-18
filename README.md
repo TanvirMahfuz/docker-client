@@ -51,9 +51,28 @@ sudo usermod -aG docker $USER
 
 Members of this group effectively have root access to the computer.
 
+## Install on macOS
+
+**[Download the latest `.dmg` from Releases](https://github.com/TanvirMahfuz/docker-client/releases?q=mac-v&expanded=true)** (the releases named "PortOwl for macOS")
+
+Your Mac needs:
+
+- macOS 11 or newer, with an Apple Silicon or Intel processor (the app is universal: it runs natively on both)
+- [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/), installed and running
+
+Open the `.dmg` and drag **PortOwl** to Applications.
+
+The app isn't signed with an Apple Developer certificate yet, so macOS may say it is damaged or can't be opened. Run this once, then open it normally:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/PortOwl.app
+```
+
+To uninstall, move PortOwl from Applications to the Bin.
+
 ## Development
 
-Requires Node.js, [Rust](https://rustup.rs) and a running Docker engine. On Ubuntu, also install the build libraries:
+Requires Node.js, [Rust](https://rustup.rs) and a running Docker engine. On macOS, also install Xcode's command line tools (`xcode-select --install`). On Ubuntu, also install the build libraries:
 
 ```sh
 sudo apt install build-essential libwebkit2gtk-4.1-dev librsvg2-dev libssl-dev
@@ -80,7 +99,36 @@ npm run tauri build -- --bundles deb
 
 The packages are written to `src-tauri/target/release/bundle/`. The program itself, `src-tauri/target/release/portowl`, also runs without being installed.
 
-To publish a release, set the new version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`, commit, and push a matching tag (`git tag v0.2.3 && git push origin v0.2.3`). GitHub Actions then builds the `.deb` and attaches it to a new release (see `.github/workflows/release.yml`). Installers aren't kept in the repository.
+On a Mac, to build a universal `.dmg` (Apple Silicon and Intel in one app):
+
+```sh
+rustup target add aarch64-apple-darwin x86_64-apple-darwin   # once
+npm run tauri build -- --target universal-apple-darwin --bundles dmg
+```
+
+It is written to `src-tauri/target/universal-apple-darwin/release/bundle/dmg/`.
+
+## Publish a release
+
+GitHub Actions builds the installers and attaches them to a GitHub release when a version tag is pushed. Installers aren't kept in the repository.
+
+- **Linux:** set the new version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`, commit, and push a matching tag:
+
+  ```sh
+  git tag v0.2.3 && git push origin v0.2.3
+  ```
+
+  The build stops if the tag doesn't match the version. This release becomes the "Latest" one ([release.yml](.github/workflows/release.yml)).
+
+- **macOS:** the Mac version is numbered on its own and taken from the tag, so no files need changing:
+
+  ```sh
+  git tag mac-v0.0.2 && git push origin mac-v0.0.2
+  ```
+
+  Mac releases are never marked "Latest", so the Linux download link keeps working ([release-mac.yml](.github/workflows/release-mac.yml)).
+
+Pushing to `main` or merging into it doesn't publish anything. To replace an installer by hand, e.g. one built locally: `gh release upload <tag> <file> --clobber`.
 
 ## Credits
 
