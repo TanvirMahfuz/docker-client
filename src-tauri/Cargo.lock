@@ -2448,7 +2448,7 @@ dependencies = [
 
 [[package]]
 name = "portowl"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "bollard",
  "futures-util",

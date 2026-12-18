@@ -1,6 +1,7 @@
 mod docker;
 
 use tauri::Manager;
+use tauri::webview::PageLoadEvent;
 
 use docker::{DockerState, ShellSessions, containers, images, networks, run, shell, stats, system, volumes};
 
@@ -10,6 +11,19 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .manage(DockerState::default())
         .manage(ShellSessions::default())
+        // The window starts hidden (tauri.conf.json): the frontend shows it
+        // once it has drawn its first frame, so it never appears empty. In
+        // case that never happens (a script error), show it here a moment
+        // after the page has loaded.
+        .on_page_load(|webview, payload| {
+            if payload.event() == PageLoadEvent::Finished {
+                let window = webview.window();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(2));
+                    let _ = window.show();
+                });
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             system::engine_info,
             containers::list_containers,
