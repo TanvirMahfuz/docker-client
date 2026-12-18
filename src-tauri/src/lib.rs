@@ -3,7 +3,7 @@ mod docker;
 use tauri::Manager;
 use tauri::webview::PageLoadEvent;
 
-use docker::{DockerState, ShellSessions, containers, images, networks, run, shell, stats, system, volumes};
+use docker::{DockerState, EventWatch, ShellSessions, containers, events, images, networks, run, shell, stats, system, volumes};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -11,6 +11,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .manage(DockerState::default())
         .manage(ShellSessions::default())
+        .manage(EventWatch::default())
         // The window starts hidden (tauri.conf.json): the frontend shows it
         // once it has drawn its first frame, so it never appears empty. In
         // case that never happens (a script error), show it here a moment
@@ -54,6 +55,8 @@ pub fn run() {
             shell::shell_close_all,
             stats::usage_snapshot,
             stats::disk_usage,
+            events::watch_events,
+            events::unwatch_events,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

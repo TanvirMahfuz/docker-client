@@ -3,6 +3,7 @@ import * as api from "./api/docker";
 import { usePolling } from "./hooks/usePolling";
 import { useUsageHistory } from "./hooks/useUsageHistory";
 import { useDock } from "./hooks/useDock";
+import { useDockerEvents } from "./hooks/useDockerEvents";
 import { useLastValue, useLingering } from "./hooks/useLingering";
 import { formatBytes } from "./utils/format";
 import {
@@ -14,6 +15,7 @@ import {
 } from "./components/organisms";
 import { SearchField, SegmentedControl } from "./components/molecules";
 import { AppLayout, SideDrawer, Splash } from "./components/templates";
+import ActivityPage from "./pages/ActivityPage";
 import ContainersPage from "./pages/ContainersPage";
 import ImagesPage from "./pages/ImagesPage";
 import NetworksPage from "./pages/NetworksPage";
@@ -87,6 +89,30 @@ export default function App() {
       : null;
   const networks = usePolling(api.listNetworkDetails, 10000);
   const usage = useUsageHistory();
+  // Docker's event stream, collected from startup whatever page is open.
+  const activity = useDockerEvents();
+  const notable = activity.events.filter((e) => !e.background);
+  // Activity rows open an object's details, while it still exists.
+  const openObject = {
+    exists: (kind, id) => {
+      switch (kind) {
+        case "container":
+          return Boolean(containers.data?.some((c) => c.id === id));
+        case "image":
+          return Boolean(
+            images.data?.some((i) => i.id === id || i.tags.includes(id)),
+          );
+        case "volume":
+          return Boolean(volumes.data?.some((v) => v.name === id));
+        case "network":
+          return Boolean(networks.data?.some((n) => n.id === id));
+        default:
+          return false;
+      }
+    },
+    show: (kind, id) =>
+      setPanel({ kind: "inspect", target: { type: kind, id } }),
+  };
 
   const refreshAll = () =>
     Promise.all([
@@ -149,6 +175,16 @@ export default function App() {
         : networks.error
           ? "Unavailable"
           : null,
+    },
+    {
+      id: "activity",
+      label: "Activity",
+      meta:
+        activity.status === "live" || notable.length
+          ? `${plural(notable.length, "event")}${activity.status === "live" ? " · live" : ""}`
+          : activity.status === "lost"
+            ? "Reconnecting…"
+            : null,
     },
   ];
   const panelTarget = panel?.kind === "inspect" ? panel.target : null;
@@ -280,6 +316,14 @@ export default function App() {
             query={volumes}
             sizes={volumeSizes}
             inspect={inspectFor("volume")}
+            search={search}
+            onClearSearch={clearSearch}
+          />
+        )}
+        {current === "activity" && (
+          <ActivityPage
+            activity={activity}
+            open={openObject}
             search={search}
             onClearSearch={clearSearch}
           />

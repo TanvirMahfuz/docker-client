@@ -858,3 +858,37 @@ select.input { padding-right: 4px; cursor: pointer; }
   .splash { transition: none; }
 }
 .inspect-layers { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 3px; color: var(--muted-foreground); font-size: 12px; }
+
+/* Activity: Docker's event log */
+.activity-toolbar {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in oklab, var(--card) 88%, transparent);
+}
+.activity-toolbar .seg-control { height: 30px; }
+.activity-toolbar__check { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); cursor: pointer; user-select: none; }
+.activity-toolbar__check input { accent-color: var(--primary); margin: 0; }
+.activity-toolbar__spacer { flex: 1; }
+.activity-toolbar__status { display: inline-flex; align-items: center; gap: 6px; }
+.activity-toolbar .link-button:disabled { opacity: 0.4; cursor: default; text-decoration: none; }
+.activity-table td { vertical-align: middle; }
+.activity-table td:first-child { width: 1%; }
+.activity-table td:nth-child(2) { width: 1%; }
+.activity-day td {
+  padding-top: var(--space-4); padding-bottom: var(--space-2);
+  font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.activity-day:hover { background: none !important; }
+.activity-row--quiet { opacity: 0.6; }
+.activity-object { margin-top: 0; flex-wrap: nowrap; }
+.activity-object__name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+.activity-object__name--link { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.activity-object__name--link:hover { color: var(--primary); text-decoration: underline; }
+.activity-detail { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.activity-detail > * { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.activity-toolbar .select { width: auto; flex: 0 0 auto; min-width: 180px; }
+.activity-toolbar .select.input { height: 30px; padding-top: 0; padding-bottom: 0; }
+.activity-table td:nth-child(3) { width: 1%; white-space: nowrap; padding-right: var(--space-6); }

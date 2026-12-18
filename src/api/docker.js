@@ -69,3 +69,16 @@ export const listNetworkDetails = () => invoke("list_network_details");
 export const inspectNetwork = (id) => invoke("inspect_network", { id });
 export const removeNetwork = (id) => invoke("remove_network", { id });
 export const inspectImage = (id) => invoke("inspect_image", { id });
+
+/**
+ * Streams Docker's events: `onMessage` gets { type: "events", events } (past
+ * events first, then each new one), { type: "live" } once caught up, and
+ * { type: "lost", message } when the stream breaks (it reconnects by itself).
+ * Starting again replaces the earlier watch.
+ */
+export function watchEvents(onMessage) {
+  const channel = new Channel();
+  channel.onmessage = onMessage;
+  return invoke("watch_events", { onEvent: channel });
+}
+export const unwatchEvents = () => invoke("unwatch_events");
