@@ -2,28 +2,71 @@
 
 use std::error::Error as StdError;
 use std::io::ErrorKind;
+use std::time::Duration;
 
 use bollard::errors::Error;
 use bollard::{API_DEFAULT_VERSION, Docker};
 use tokio::sync::Mutex;
 
+use super::err;
+
+const DEFAULT_SOCKET: &str = "/var/run/docker.sock";
+
 /// Shared, lazily-created Docker connection.
 #[derive(Default)]
 pub struct DockerState {
-    client: Mutex<Option<Docker>>,
+    /// The client, and the socket it uses.
+    client: Mutex<Option<(Docker, String)>>,
 }
 
 impl DockerState {
     /// Returns a connected client, connecting (and pinging) on first use.
     /// A failed ping drops the cached client so the next call retries.
     pub async fn get(&self) -> Result<Docker, String> {
+        Ok(self.connection().await?.0)
+    }
+
+    async fn connection(&self) -> Result<(Docker, String), String> {
         let mut guard = self.client.lock().await;
-        if let Some(docker) = guard.as_ref() {
-            return Ok(docker.clone());
+        if let Some(connection) = guard.as_ref() {
+            return Ok(connection.clone());
         }
-        let docker = connect().await?;
-        *guard = Some(docker.clone());
-        Ok(docker)
+        let connection = connect().await?;
+        *guard = Some(connection.clone());
+        Ok(connection)
+    }
+
+    /// A plain GET on the Engine API, for replies bollard can't read. Without
+    /// a version in the path, the engine answers in its newest format.
+    #[cfg(unix)]
+    pub async fn get_json(&self, path: &str) -> Result<serde_json::Value, String> {
+        use http_body_util::{BodyExt, Empty};
+        use hyper_util::client::legacy::Client;
+        use hyperlocal::{UnixClientExt, UnixConnector};
+
+        let (_, socket) = self.connection().await?;
+        let request = async {
+            let client: Client<UnixConnector, Empty<&'static [u8]>> = Client::unix();
+            let reply = client.get(hyperlocal::Uri::new(&socket, path).into()).await.map_err(err)?;
+            let status = reply.status();
+            let body = reply.into_body().collect().await.map_err(err)?.to_bytes();
+            if !status.is_success() {
+                return Err(format!("Docker responded with {status}: {}", String::from_utf8_lossy(&body)));
+            }
+            serde_json::from_slice(&body).map_err(err)
+        };
+        tokio::time::timeout(Duration::from_secs(120), request)
+            .await
+            .map_err(|_| "Docker took too long to answer".to_string())?
+    }
+
+    /// Elsewhere there is no Unix socket: bollard's own call has the totals
+    /// of new engines, but not those of old ones.
+    #[cfg(not(unix))]
+    pub async fn get_json(&self, _path: &str) -> Result<serde_json::Value, String> {
+        let options = bollard::query_parameters::DataUsageOptionsBuilder::new().verbose(true).build();
+        let usage = self.get().await?.df(Some(options)).await.map_err(err)?;
+        serde_json::to_value(usage).map_err(err)
     }
 
     /// Forget the cached client, e.g. after Docker was restarted.
@@ -34,12 +77,12 @@ impl DockerState {
 
 /// Try the configured Docker host / context first, then the known socket
 /// locations (Docker Desktop on macOS uses ~/.docker/run/docker.sock).
-async fn connect() -> Result<Docker, String> {
+async fn connect() -> Result<(Docker, String), String> {
     let mut errors = Vec::new();
 
     match Docker::connect_with_local_defaults() {
         Ok(docker) => match docker.ping().await {
-            Ok(_) => return Ok(docker),
+            Ok(_) => return Ok((docker, default_socket())),
             Err(e) => errors.push(("default".to_string(), e)),
         },
         Err(e) => errors.push(("default".to_string(), e)),
@@ -49,12 +92,12 @@ async fn connect() -> Result<Docker, String> {
     if let Some(home) = std::env::var_os("HOME") {
         candidates.push(format!("{}/.docker/run/docker.sock", home.to_string_lossy()));
     }
-    candidates.push("/var/run/docker.sock".to_string());
+    candidates.push(DEFAULT_SOCKET.to_string());
 
     for path in candidates {
         match Docker::connect_with_socket(&path, 120, API_DEFAULT_VERSION) {
             Ok(docker) => match docker.ping().await {
-                Ok(_) => return Ok(docker),
+                Ok(_) => return Ok((docker, path)),
                 Err(e) => errors.push((path, e)),
             },
             Err(e) => errors.push((path, e)),
@@ -64,6 +107,14 @@ async fn connect() -> Result<Docker, String> {
     let details: Vec<String> = errors.iter().map(|(from, e)| format!("{from}: {}", describe(e))).collect();
     let problem = diagnose(errors.iter().map(|(_, e)| e), docker_installed());
     Err(format!("{}\n\n{}", problem.advice(), details.join("\n")))
+}
+
+/// The socket `connect_with_local_defaults` uses.
+fn default_socket() -> String {
+    bollard::context::resolve_host(DEFAULT_SOCKET)
+        .ok()
+        .and_then(|host| host.strip_prefix("unix://").map(str::to_string))
+        .unwrap_or_else(|| DEFAULT_SOCKET.to_string())
 }
 
 /// Why Docker can't be reached, as far as the failed attempts tell.

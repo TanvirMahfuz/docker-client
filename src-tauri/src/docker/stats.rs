@@ -2,12 +2,13 @@
 
 use bollard::Docker;
 use bollard::models::ContainerStatsResponse;
-use bollard::query_parameters::{DataUsageOptions, ListContainersOptionsBuilder, StatsOptionsBuilder};
+use bollard::query_parameters::{ListContainersOptionsBuilder, StatsOptionsBuilder};
 use futures_util::StreamExt;
 use futures_util::future::join_all;
 use serde::Serialize;
 use tauri::State;
 
+use super::df::{self, DiskUsage};
 use super::{DockerState, err};
 
 #[derive(Serialize)]
@@ -116,45 +117,8 @@ fn memory_used(s: &ContainerStatsResponse) -> u64 {
     usage.saturating_sub(cache)
 }
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct DiskPart {
-    pub size: i64,
-    pub reclaimable: i64,
-    pub count: i64,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct DiskUsage {
-    pub images: DiskPart,
-    pub containers: DiskPart,
-    pub volumes: DiskPart,
-    pub build_cache: DiskPart,
-}
-
 /// `docker system df`
 #[tauri::command]
 pub async fn disk_usage(state: State<'_, DockerState>) -> Result<DiskUsage, String> {
-    let docker = state.get().await?;
-    let df = docker.df(None::<DataUsageOptions>).await.map_err(err)?;
-
-    macro_rules! part {
-        ($usage:expr) => {
-            $usage
-                .map(|u| DiskPart {
-                    size: u.total_size.unwrap_or(0),
-                    reclaimable: u.reclaimable.unwrap_or(0),
-                    count: u.total_count.unwrap_or(0),
-                })
-                .unwrap_or(DiskPart { size: 0, reclaimable: 0, count: 0 })
-        };
-    }
-
-    Ok(DiskUsage {
-        images: part!(df.image_usage),
-        containers: part!(df.container_usage),
-        volumes: part!(df.volume_usage),
-        build_cache: part!(df.build_cache_usage),
-    })
+    Ok(df::disk_usage(&state.get_json("/system/df").await?))
 }

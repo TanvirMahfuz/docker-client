@@ -82,7 +82,9 @@ export default function App() {
   const volumeSizeList = usePolling(api.volumeSizes, 30000);
   const volumeSizes = volumeSizeList.data
     ? Object.fromEntries(volumeSizeList.data.map((v) => [v.name, v.size]))
-    : null;
+    : volumeSizeList.error
+      ? {} // "Not measured", rather than "Measuring…" forever
+      : null;
   const networks = usePolling(api.listNetworkDetails, 10000);
   const usage = useUsageHistory();
 

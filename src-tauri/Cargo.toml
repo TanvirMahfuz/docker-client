@@ -1,9 +1,10 @@
 [package]
 name = "tauri-app"
-version = "0.1.0"
+version = "0.1.1"
 description = "A Tauri App"
 authors = ["you"]
 edition = "2024"
+license = "MIT"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
@@ -24,7 +25,13 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 bollard = "0.22.0"
 futures-util = "0.3.34"
-tokio = { version = "1.54.2", features = ["rt", "macros", "sync", "io-util"] }
+tokio = { version = "1.54.2", features = ["rt", "macros", "sync", "io-util", "time"] }
+
+# One request bollard can't make (see src/docker/df.rs); bollard uses these too.
+[target.'cfg(unix)'.dependencies]
+hyperlocal = { version = "0.9", default-features = false, features = ["client"] }
+hyper-util = { version = "0.1", features = ["client-legacy"] }
+http-body-util = "0.1"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration

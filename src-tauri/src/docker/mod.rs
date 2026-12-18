@@ -1,5 +1,6 @@
 pub mod client;
 pub mod containers;
+pub mod df;
 pub mod images;
 pub mod networks;
 pub mod run;

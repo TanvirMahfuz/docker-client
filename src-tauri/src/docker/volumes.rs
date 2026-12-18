@@ -4,11 +4,12 @@
 use std::collections::HashMap;
 
 use bollard::query_parameters::{
-    DataUsageOptionsBuilder, ListContainersOptionsBuilder, ListVolumesOptions, RemoveVolumeOptionsBuilder,
+    ListContainersOptionsBuilder, ListVolumesOptions, RemoveVolumeOptionsBuilder,
 };
 use serde::Serialize;
 use tauri::State;
 
+use super::df::{self, VolumeSize};
 use super::{DockerState, err};
 
 /// A container that mounts a volume.
@@ -98,34 +99,11 @@ async fn volume_users(docker: &bollard::Docker) -> Result<HashMap<String, Vec<Vo
     Ok(users)
 }
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct VolumeSize {
-    pub name: String,
-    pub size: i64,
-}
-
 /// Disk used by each volume (`docker system df -v`). Docker measures every
 /// volume for this, so the UI asks less often than for the list.
 #[tauri::command]
 pub async fn volume_sizes(state: State<'_, DockerState>) -> Result<Vec<VolumeSize>, String> {
-    let docker = state.get().await?;
-    let options = DataUsageOptionsBuilder::new()._type(vec!["volume".into()]).build();
-    let usage = docker.df(Some(options)).await.map_err(err)?;
-    // Items come untyped in this API version: { Name, UsageData: { Size } }.
-    Ok(usage
-        .volume_usage
-        .and_then(|u| u.items)
-        .unwrap_or_default()
-        .into_iter()
-        .filter_map(|v| {
-            Some(VolumeSize {
-                name: v.get("Name")?.as_str()?.to_string(),
-                // -1 = not measured (e.g. a driver that can't tell).
-                size: v.pointer("/UsageData/Size").and_then(|s| s.as_i64()).unwrap_or(-1),
-            })
-        })
-        .collect())
+    Ok(df::volume_sizes(&state.get_json("/system/df?type=volume&verbose=1").await?))
 }
 
 /// `docker volume inspect`, as JSON.
