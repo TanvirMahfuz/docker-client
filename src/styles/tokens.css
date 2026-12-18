@@ -1,0 +1,105 @@
+/* Design tokens, taken from alumni-client's palette (src/index.css there):
+   cool slate ground, campus green as the one accent, amber as a second signal.
+   Light by default; follows macOS dark mode. */
+:root {
+  --background: #F5F7F8;
+  --foreground: #18222B;
+  --card: #FFFFFF;
+  --popover: #FFFFFF;
+  --primary: #0E6B4F;
+  --primary-foreground: #FFFFFF;
+  --muted: #EAEEF0;
+  --muted-foreground: #5D6A74;
+  --accent: #E3EFEA;
+  --accent-foreground: #0B513C;
+  --destructive: #C2412D;
+  --border: #DFE5E8;
+  --signal: #C98A0B;
+
+  --success: var(--primary);
+  --warning: var(--signal);
+  --danger: var(--destructive);
+  --info: #4E5B65;
+
+  /* Glass surfaces (see .glass in app.css) */
+  --glass-fill: color-mix(in oklab, var(--card) 55%, transparent);
+  --glass-popover-fill: color-mix(in oklab, var(--popover) 72%, transparent);
+  --glass-rim: color-mix(in oklab, white 55%, transparent);
+  --glass-highlight: color-mix(in oklab, white 60%, transparent);
+  --glass-shadow: 0 8px 32px -8px color-mix(in oklab, var(--foreground) 18%, transparent);
+  --tint-rim: color-mix(in oklab, white 60%, transparent);
+  --tint-highlight: color-mix(in oklab, white 85%, transparent);
+  --tint-top: 26%;
+
+  /* Blurred colour blobs behind every page */
+  --blob-1: color-mix(in oklab, var(--primary) 20%, transparent);
+  --blob-2: color-mix(in oklab, var(--primary) 15%, transparent);
+  --blob-3: color-mix(in oklab, var(--signal) 15%, transparent);
+
+  /* Disk breakdown (categorical, fixed order). Validated with the dataviz
+     palette checker against this theme's surface; adjacent pairs pass CVD. */
+  --cat-1: #1F9670;
+  --cat-2: #3B7DD8;
+  --cat-3: #D08A00;
+  --cat-4: #D0508A;
+
+  /* The terminal stays dark in both themes */
+  --terminal-bg: #0F1417;
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+
+  --font: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-sm: 12px;
+  --text-md: 13.5px;
+  --text-lg: 22px;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0F1417;
+    --foreground: #E4E9EC;
+    --card: #161D21;
+    --popover: #161D21;
+    --primary: #3DB48A;
+    --primary-foreground: #0B1A14;
+    --muted: #1C2429;
+    --muted-foreground: #93A1AA;
+    --accent: #17302A;
+    --accent-foreground: #8FE0C0;
+    --destructive: #F0705B;
+    --border: #253037;
+    --signal: #E6B23A;
+    --info: #93A1AA;
+
+    --glass-fill: color-mix(in oklab, var(--card) 45%, transparent);
+    --glass-popover-fill: color-mix(in oklab, var(--popover) 68%, transparent);
+    --glass-rim: color-mix(in oklab, white 10%, transparent);
+    --glass-highlight: color-mix(in oklab, white 8%, transparent);
+    --glass-shadow: 0 8px 32px -8px rgb(0 0 0 / 0.6);
+    --tint-rim: color-mix(in oklab, white 14%, transparent);
+    --tint-highlight: color-mix(in oklab, white 18%, transparent);
+    --tint-top: 30%;
+
+    --cat-1: #3DB48A;
+    --cat-2: #5B9BEF;
+    --cat-3: #C99227;
+    --cat-4: #E5689F;
+
+    --blob-1: color-mix(in oklab, var(--primary) 15%, transparent);
+    --blob-2: color-mix(in oklab, var(--primary) 10%, transparent);
+    --blob-3: color-mix(in oklab, var(--signal) 7%, transparent);
+
+    color-scheme: dark;
+  }
+}
