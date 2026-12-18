@@ -12,7 +12,7 @@ A desktop client for Docker, built with Tauri 2 (Rust, [bollard](https://crates.
 
 ## Install on Linux
 
-**[Download docker-client_0.1.0_amd64.deb](https://github.com/TanvirMahfuz/docker-client/raw/main/releases/docker-client_0.1.0_amd64.deb)**
+**[Download docker-client_0.1.1_amd64.deb](https://github.com/TanvirMahfuz/docker-client/raw/main/releases/docker-client_0.1.1_amd64.deb)**
 
 Your computer needs:
 
@@ -23,7 +23,7 @@ Your computer needs:
 In the folder you downloaded it to, run:
 
 ```sh
-sudo apt install ./docker-client_0.1.0_amd64.deb
+sudo apt install ./docker-client_0.1.1_amd64.deb
 ```
 
 `apt` also installs the libraries the app needs (WebKitGTK and GTK 3) if they are missing. Then open **Docker Client** from the app menu, or run `tauri-app`.
@@ -72,3 +72,11 @@ npm run tauri build -- --bundles deb
 ```
 
 The packages are written to `src-tauri/target/release/bundle/`. The program itself, `src-tauri/target/release/tauri-app`, also runs without being installed.
+
+## Credits
+
+Developed by [Claude](https://claude.com/claude-code), Anthropic's AI model.
+
+## License
+
+[MIT](LICENSE)
