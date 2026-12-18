@@ -1,8 +1,8 @@
 [package]
-name = "tauri-app"
-version = "0.1.2"
-description = "A Tauri App"
-authors = ["you"]
+name = "portowl"
+version = "0.2.2"
+description = "Desktop app for managing Docker containers"
+authors = ["Tanvir Mahfuz"]
 edition = "2024"
 license = "MIT"
 
@@ -12,7 +12,7 @@ license = "MIT"
 # The `_lib` suffix may seem redundant but it is necessary
 # to make the lib name unique and wouldn't conflict with the bin name.
 # This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
-name = "tauri_app_lib"
+name = "portowl_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

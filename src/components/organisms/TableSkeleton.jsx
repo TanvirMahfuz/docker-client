@@ -1,11 +1,12 @@
-import { Skeleton } from "../atoms";
+import { Owl, Skeleton } from "../atoms";
 
 // Varied widths so the placeholder rows look like real content.
 const WIDTHS = ["72%", "55%", "84%", "46%", "63%", "78%", "51%", "68%"];
 
-/** Placeholder table with shimmering rows, shown until the first data arrives. */
+/** Placeholder table with shimmering rows and the owl looking around, until the first data arrives. */
 export default function TableSkeleton({ columns, rows = 6 }) {
   return (
+    <div className="table-loading">
     <table className="table" aria-busy="true" aria-label="Loading">
       <thead>
         <tr>
@@ -27,5 +28,9 @@ export default function TableSkeleton({ columns, rows = 6 }) {
         ))}
       </tbody>
     </table>
+    <div className="table-loading__owl glass">
+      <Owl size={72} />
+    </div>
+    </div>
   );
 }

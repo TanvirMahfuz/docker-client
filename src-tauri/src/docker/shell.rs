@@ -31,7 +31,7 @@ use super::{DockerState, err};
 const SHELL_CMD: &str = "if command -v bash >/dev/null 2>&1; then exec bash; else exec sh; fi";
 
 /// Environment variable that marks the processes of one shell session.
-const MARKER_VAR: &str = "DOCKER_CLIENT_SESSION";
+const MARKER_VAR: &str = "PORTOWL_SESSION";
 
 /// Run as `sh -c KILL_SCRIPT sh <marker>`: SIGHUP every process whose
 /// environment holds the marker (like closing a terminal window), then

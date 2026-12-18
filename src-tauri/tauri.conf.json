@@ -1,8 +1,9 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Docker Client",
-  "version": "0.1.2",
-  "identifier": "com.apurbo.dockerclient",
+  "productName": "PortOwl",
+  "mainBinaryName": "portowl",
+  "version": "0.2.2",
+  "identifier": "com.apurbo.portowl",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +13,7 @@
   "app": {
     "windows": [
       {
-        "title": "Docker Client",
+        "title": "PortOwl",
         "width": 1500,
         "height": 820,
         "minWidth": 1100,
@@ -27,6 +28,8 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "category": "DeveloperTool",
+    "shortDescription": "Desktop app for managing Docker containers",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

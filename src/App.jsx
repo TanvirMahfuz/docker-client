@@ -13,7 +13,7 @@ import {
   Sidebar,
 } from "./components/organisms";
 import { SearchField, SegmentedControl } from "./components/molecules";
-import { AppLayout, SideDrawer } from "./components/templates";
+import { AppLayout, SideDrawer, Splash } from "./components/templates";
 import ContainersPage from "./pages/ContainersPage";
 import ImagesPage from "./pages/ImagesPage";
 import NetworksPage from "./pages/NetworksPage";
@@ -157,6 +157,8 @@ export default function App() {
       : null;
 
   return (
+    <>
+    <Splash ready={!engine.loading} />
     <AppLayout
       sidebar={
         <Sidebar
@@ -287,6 +289,7 @@ export default function App() {
         />
       )}
     </AppLayout>
+    </>
   );
 }
 

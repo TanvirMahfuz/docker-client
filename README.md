@@ -1,6 +1,13 @@
-# docker-client
+<picture>
+  <source srcset="public/brand/eyes-dark.svg" media="(prefers-color-scheme: dark)">
+  <img src="public/brand/eyes-light.svg" alt="" width="160" height="160">
+</picture>
 
-A desktop client for Docker, built with Tauri 2 (Rust, [bollard](https://crates.io/crates/bollard)) and React 19.
+# PortOwl
+
+*An eye for your containers.*
+
+A desktop app for managing Docker containers, built with Tauri 2 (Rust, [bollard](https://crates.io/crates/bollard)) and React 19.
 
 ## Features
 
@@ -12,7 +19,7 @@ A desktop client for Docker, built with Tauri 2 (Rust, [bollard](https://crates.
 
 ## Install on Linux
 
-**[Download docker-client_0.1.2_amd64.deb](https://github.com/TanvirMahfuz/docker-client/raw/main/releases/docker-client_0.1.2_amd64.deb)**
+**[Download portowl_0.2.2_amd64.deb](https://github.com/TanvirMahfuz/docker-client/raw/main/releases/portowl_0.2.2_amd64.deb)**
 
 Your computer needs:
 
@@ -23,15 +30,15 @@ Your computer needs:
 In the folder you downloaded it to, run:
 
 ```sh
-sudo apt install ./docker-client_0.1.2_amd64.deb
+sudo apt install ./portowl_0.2.2_amd64.deb
 ```
 
-`apt` also installs the libraries the app needs (WebKitGTK and GTK 3) if they are missing. Then open **Docker Client** from the app menu, or run `tauri-app`.
+`apt` also installs the libraries the app needs (WebKitGTK and GTK 3) if they are missing. Then open **PortOwl** from the app menu, or run `portowl`.
 
 To uninstall:
 
 ```sh
-sudo apt remove docker-client
+sudo apt remove port-owl
 ```
 
 ### "You don't have permission to use Docker"
@@ -71,7 +78,7 @@ This builds every package type for the system it runs on. To build only the `.de
 npm run tauri build -- --bundles deb
 ```
 
-The packages are written to `src-tauri/target/release/bundle/`. The program itself, `src-tauri/target/release/tauri-app`, also runs without being installed.
+The packages are written to `src-tauri/target/release/bundle/`. The program itself, `src-tauri/target/release/portowl`, also runs without being installed.
 
 ## Credits
 
@@ -80,3 +87,5 @@ Developed by [Claude](https://claude.com/claude-code), Anthropic's AI model.
 ## License
 
 [MIT](LICENSE)
+
+PortOwl is not affiliated with or endorsed by Docker, Inc. Docker and the Docker logo are trademarks or registered trademarks of Docker, Inc. in the United States and/or other countries.

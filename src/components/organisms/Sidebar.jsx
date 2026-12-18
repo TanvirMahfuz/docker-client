@@ -9,7 +9,13 @@ export default function Sidebar({
 }) {
   return (
     <aside className="sidebar glass">
-      <div className="sidebar__brand">Docker Client</div>
+      <div className="sidebar__brand">
+        <picture>
+          <source srcSet="/brand/eyes-dark.svg" media="(prefers-color-scheme: dark)" />
+          <img src="/brand/eyes-light.svg" alt="" width="34" height="34" />
+        </picture>
+        PortOwl
+      </div>
       <nav className="sidebar__nav">
         {pages.map((p) => (
           <NavItem

@@ -205,7 +205,7 @@ mod tests {
 
     /// The error from pinging a real socket; `mode` None closes it first.
     async fn ping_error(name: &str, mode: Option<u32>) -> Error {
-        let path = std::env::temp_dir().join(format!("docker-client-{}-{name}.sock", std::process::id()));
+        let path = std::env::temp_dir().join(format!("portowl-{}-{name}.sock", std::process::id()));
         let _ = remove_file(&path);
         let mut listener = Some(UnixListener::bind(&path).unwrap());
         match mode {

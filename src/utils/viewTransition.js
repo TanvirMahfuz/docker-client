@@ -1,5 +1,9 @@
 import { flushSync } from "react-dom";
 
+// WebKitGTK (the webview on Linux) has the API, but these transitions can hang
+// there: the dock stays invisible, or the whole window goes blank.
+const BROKEN = /Linux/.test(navigator.userAgent);
+
 const dockHeight = () => document.querySelector(".dock")?.getBoundingClientRect().height ?? 0;
 
 /**
@@ -12,11 +16,11 @@ const dockHeight = () => document.querySelector(".dock")?.getBoundingClientRect(
  * CSS can show one snapshot per box: glass is see-through, and stacking the
  * before and after snapshots would show both, like a double exposure.
  *
- * Falls back to an instant update without support or with reduced motion.
+ * Falls back to an instant update on Linux, without support or with reduced motion.
  */
 export function withViewTransition(update) {
   const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  if (!document.startViewTransition || reduced) {
+  if (BROKEN || !document.startViewTransition || reduced) {
     update();
     return;
   }

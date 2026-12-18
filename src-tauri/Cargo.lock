@@ -2447,6 +2447,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "portowl"
+version = "0.2.2"
+dependencies = [
+ "bollard",
+ "futures-util",
+ "http-body-util",
+ "hyper-util",
+ "hyperlocal",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-opener",
+ "tokio",
+]
+
+[[package]]
 name = "potential_utf"
 version = "0.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3178,23 +3195,6 @@ dependencies = [
  "webview2-com",
  "window-vibrancy",
  "windows",
-]
-
-[[package]]
-name = "tauri-app"
-version = "0.1.2"
-dependencies = [
- "bollard",
- "futures-util",
- "http-body-util",
- "hyper-util",
- "hyperlocal",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-opener",
- "tokio",
 ]
 
 [[package]]

@@ -198,7 +198,11 @@ h1 { font-size: var(--text-lg); font-weight: 650; letter-spacing: -0.01em; margi
   padding: var(--space-4) var(--space-3);
   border-radius: var(--radius-xl);
 }
-.sidebar__brand { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; padding: 4px 14px var(--space-4); }
+.sidebar__brand {
+  display: flex; align-items: center; gap: var(--space-2);
+  font-size: 17px; font-weight: 700; letter-spacing: -0.02em; padding: 0 14px var(--space-3) 10px;
+}
+.sidebar__brand img { display: block; }
 .sidebar__nav { display: flex; flex-direction: column; flex: 1; }
 .sidebar__footer { padding: var(--space-3) 14px 0; border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent); }
 
@@ -815,3 +819,41 @@ select.input { padding-right: 4px; cursor: pointer; }
 .table--medium .truncate--path { max-width: 220px; }
 .user-ref { display: flex; align-items: center; gap: 6px; max-width: 200px; }
 .user-ref .dot { width: 6px; height: 6px; box-shadow: none; }
+
+/* ---------- The owl: startup screen and loading ---------- */
+.owl { display: block; overflow: visible; }
+.owl__iris { fill: var(--signal); }
+.owl__pupil { fill: #0F1417; animation: owl-look 3.2s ease-in-out infinite; }
+.owl__eye { transform-box: fill-box; transform-origin: center; animation: owl-blink 3.2s ease-in-out infinite; }
+.owl__monocle { fill: none; stroke: var(--signal); }
+.owl__chain { stroke-linecap: round; stroke-dasharray: 0.1 9; }
+.owl__hat { fill: var(--primary); transform-origin: 100px 90px; animation: owl-hat 3.2s ease-in-out infinite; }
+/* Left, right, back to the middle; then a blink and a small tip of the hat */
+@keyframes owl-look {
+  0%, 10%, 74%, 100% { transform: translateX(0); }
+  20%, 38% { transform: translateX(-8px); }
+  48%, 66% { transform: translateX(8px); }
+}
+@keyframes owl-blink { 0%, 80%, 88%, 100% { transform: scaleY(1); } 84% { transform: scaleY(0.08); } }
+@keyframes owl-hat { 0%, 76%, 94%, 100% { transform: none; } 84% { transform: translateY(-5px) rotate(-3deg); } }
+
+.splash {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--background);
+  transition: opacity 0.3s ease-out;
+}
+.splash--leaving { opacity: 0; pointer-events: none; }
+.splash__name { margin-top: var(--space-4); font-size: 52px; font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
+.splash__name span { color: var(--primary); }
+.splash__tagline { margin-top: var(--space-3); font-size: 15px; color: var(--muted-foreground); }
+
+.table-loading { position: relative; }
+.table-loading__owl {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-xl);
+}
+@media (prefers-reduced-motion: reduce) {
+  .owl__pupil, .owl__eye, .owl__hat { animation: none; }
+  .splash { transition: none; }
+}
