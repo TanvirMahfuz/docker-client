@@ -19,7 +19,7 @@ A desktop app for managing Docker containers, built with Tauri 2 (Rust, [bollard
 
 ## Install on Linux
 
-**[Download portowl_0.2.2_amd64.deb](https://github.com/TanvirMahfuz/docker-client/raw/main/releases/portowl_0.2.2_amd64.deb)**
+**[Download the latest `.deb` from Releases](https://github.com/TanvirMahfuz/docker-client/releases/latest)**
 
 Your computer needs:
 
@@ -30,7 +30,7 @@ Your computer needs:
 In the folder you downloaded it to, run:
 
 ```sh
-sudo apt install ./portowl_0.2.2_amd64.deb
+sudo apt install ./portowl_*_amd64.deb
 ```
 
 `apt` also installs the libraries the app needs (WebKitGTK and GTK 3) if they are missing. Then open **PortOwl** from the app menu, or run `portowl`.
@@ -79,6 +79,8 @@ npm run tauri build -- --bundles deb
 ```
 
 The packages are written to `src-tauri/target/release/bundle/`. The program itself, `src-tauri/target/release/portowl`, also runs without being installed.
+
+To publish a release, set the new version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`, commit, and push a matching tag (`git tag v0.2.3 && git push origin v0.2.3`). GitHub Actions then builds the `.deb` and attaches it to a new release (see `.github/workflows/release.yml`). Installers aren't kept in the repository.
 
 ## Credits
 

@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Installers are attached to GitHub releases, not committed
+releases/
+*.deb
